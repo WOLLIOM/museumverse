@@ -1,0 +1,22 @@
+{
+  "name": "museumverse",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.160.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  },
+  "description": "A cinematic, Awwwards-style marketing site with a fully walkable, interactive 3D museum tour built in — Vite + vanilla Three.js + GSAP.",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
