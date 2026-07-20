@@ -12,8 +12,22 @@
 </head>
 <body>
 
-    <div id="custom-cursor" aria-hidden="true"><div id="cc-dot"></div><div id="cc-ring"></div></div>
+    <!-- Museum-spotlight cursor: brass ring lens + engraved dot + soft light falloff -->
+    <div id="custom-cursor" aria-hidden="true">
+        <div id="cc-glow"></div>
+        <div id="cc-ring">
+            <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/><circle cx="30" cy="30" r="20" class="cc-inner"/><line x1="30" y1="2" x2="30" y2="10"/><line x1="30" y1="50" x2="30" y2="58"/><line x1="2" y1="30" x2="10" y2="30"/><line x1="50" y1="30" x2="58" y2="30"/></svg>
+        </div>
+        <div id="cc-dot"></div>
+        <div id="cc-label">Examine</div>
+    </div>
+
+    <!-- Floating exhibit fragments that drift near the cursor -->
+    <div id="cursor-artifacts" aria-hidden="true"></div>
+
     <canvas id="atmosphere" aria-hidden="true"></canvas>
+    <div id="light-rays" aria-hidden="true"></div>
+    <div id="grain-overlay" aria-hidden="true"></div>
 
     <!-- ══════════════════ MARKETING SITE ══════════════════ -->
     <div id="site">
@@ -27,7 +41,7 @@
                 <a href="#pricing" data-hover>Pricing</a>
                 <a href="#contact" data-hover>Contact</a>
             </div>
-            <button class="btn btn-ghost btn-small" id="nav-cta" data-hover type="button">Explore Museum</button>
+            <button class="btn btn-ghost btn-small" id="nav-cta" data-hover data-artifact="compass" type="button">Explore Museum</button>
         </nav>
 
         <!-- ── HERO ── -->
@@ -39,8 +53,8 @@
                 <h1 class="reveal-up"><span class="mask"><span>Step inside</span></span><br><span class="mask"><span><em>history.</em></span></span></h1>
                 <p id="hero-sub" class="reveal-up">Experience museums, galleries, and historic buildings before you ever visit them — through immersive, fully walkable 3D environments, right in your browser.</p>
                 <div id="hero-actions" class="reveal-up">
-                    <button class="btn btn-gold" id="hero-enter" data-hover type="button">Explore Museum</button>
-                    <button class="btn btn-outline" id="hero-secondary" data-hover type="button">For Museums</button>
+                    <button class="btn btn-gold" id="hero-enter" data-hover data-artifact="urn" type="button">Explore Museum</button>
+                    <button class="btn btn-outline" id="hero-secondary" data-hover data-artifact="scroll" type="button">For Museums</button>
                 </div>
                 <p id="hero-hint" class="reveal-up">Desktop: click inside then use WASD + mouse. Mobile: joystick + drag to look.</p>
             </div>
@@ -50,7 +64,7 @@
         <!-- ── WHY MUSEUMVERSE ── -->
         <section id="why" class="section">
             <p class="section-eyebrow reveal">The Business</p>
-            <h2 class="section-title reveal">A digital wing<br>for every museum.</h2>
+            <h2 class="section-title reveal carve-text">A digital wing<br>for every museum.</h2>
             <p class="section-lede reveal">We scan a museum's entire building in high-fidelity 3D. Visitors then walk through it online — long before, or long after, they ever set foot inside.</p>
 
             <div class="card-grid reveal-stagger">
@@ -82,7 +96,7 @@
             <div class="split">
                 <div class="split-text">
                     <p class="section-eyebrow reveal">Interactive 3D Experience</p>
-                    <h2 class="section-title reveal">The museum,<br>rebuilt in glass.</h2>
+                    <h2 class="section-title reveal carve-text">The museum,<br>rebuilt in glass.</h2>
                     <p class="section-lede reveal">Every important object is clickable. A soft glow rises around the artifact, a spotlight fades in, and a floating panel unfolds beside it — attached to the object itself, like a holographic display rather than a browser popup.</p>
                     <ul class="feature-list reveal-stagger">
                         <li><span class="dot"></span>Spatial glass panels anchored to each artifact</li>
@@ -90,7 +104,7 @@
                         <li><span class="dot"></span>Floating minimal labels that fade as you approach</li>
                         <li><span class="dot"></span>Smooth WASD + mouse-look, joystick on mobile</li>
                     </ul>
-                    <button class="btn btn-gold reveal" id="preview-enter" data-hover type="button">Step Inside →</button>
+                    <button class="btn btn-gold reveal" id="preview-enter" data-hover data-artifact="frame" type="button">Step Inside →</button>
                 </div>
                 <div class="split-visual reveal">
                     <div class="mock-panel">
@@ -113,21 +127,21 @@
         <!-- ── FEATURED MUSEUMS ── -->
         <section id="museums" class="section">
             <p class="section-eyebrow reveal">Featured Spaces</p>
-            <h2 class="section-title reveal">Every kind of collection,<br>one experience.</h2>
+            <h2 class="section-title reveal carve-text">Every kind of collection,<br>one experience.</h2>
             <div class="museum-grid reveal-stagger">
-                <article class="museum-card museum-card-lg" data-hover>
+                <article class="museum-card museum-card-lg" data-hover data-artifact="bust">
                     <div class="museum-media grand-gallery"></div>
                     <div class="museum-info"><h3>The Grand Gallery</h3><p>Antiquities · Sculpture · Fine Art</p></div>
                 </article>
-                <article class="museum-card" data-hover>
+                <article class="museum-card" data-hover data-artifact="fossil">
                     <div class="museum-media natural-history"></div>
                     <div class="museum-info"><h3>Hall of Natural History</h3><p>Fossils · Minerals · Meteorites</p></div>
                 </article>
-                <article class="museum-card" data-hover>
+                <article class="museum-card" data-hover data-artifact="shield">
                     <div class="museum-media arms-armor"></div>
                     <div class="museum-info"><h3>Arms & Armor Wing</h3><p>Medieval · Edo Period · Bronze Age</p></div>
                 </article>
-                <article class="museum-card" data-hover>
+                <article class="museum-card" data-hover data-artifact="blueprint">
                     <div class="museum-media modern-tech"></div>
                     <div class="museum-info"><h3>Modern Technology</h3><p>Space Race · Industrial Age</p></div>
                 </article>
@@ -137,7 +151,7 @@
         <!-- ── BENEFITS ── -->
         <section id="benefits" class="section section-dark">
             <p class="section-eyebrow reveal">Benefits</p>
-            <h2 class="section-title reveal">Built for everyone<br>who walks through.</h2>
+            <h2 class="section-title reveal carve-text">Built for everyone<br>who walks through.</h2>
             <div class="benefit-grid reveal-stagger">
                 <div class="benefit-item"><h4>For Visitors</h4><p>Explore a collection at your own pace, from anywhere, before deciding what to see in person.</p></div>
                 <div class="benefit-item"><h4>For Museums</h4><p>A new revenue channel and a living digital archive of the collection — always open, never crowded.</p></div>
@@ -149,7 +163,7 @@
         <!-- ── TESTIMONIALS ── -->
         <section id="testimonials" class="section">
             <p class="section-eyebrow reveal">What People Say</p>
-            <h2 class="section-title reveal">Trusted by teams<br>who care about detail.</h2>
+            <h2 class="section-title reveal carve-text">Trusted by teams<br>who care about detail.</h2>
             <div class="testimonial-grid reveal-stagger">
                 <blockquote class="glass-card testimonial">
                     <p>"Our visitors now spend twice as long engaging with the collection online as they used to on our old photo tour."</p>
@@ -169,7 +183,7 @@
         <!-- ── PRICING ── -->
         <section id="pricing" class="section section-dark">
             <p class="section-eyebrow reveal">Pricing</p>
-            <h2 class="section-title reveal">Bring your museum online.</h2>
+            <h2 class="section-title reveal carve-text">Bring your museum online.</h2>
             <div class="pricing-grid reveal-stagger">
                 <div class="price-card">
                     <h3>Essentials</h3>
@@ -198,7 +212,7 @@
             <div class="contact-wrap">
                 <div class="reveal">
                     <p class="section-eyebrow">Contact</p>
-                    <h2 class="section-title">Let's bring your<br>collection to life.</h2>
+                    <h2 class="section-title carve-text">Let's bring your<br>collection to life.</h2>
                     <p class="section-lede">Tell us about your space. We'll be in touch to plan a scan.</p>
                 </div>
                 <form class="contact-form glass-card reveal" id="contact-form">

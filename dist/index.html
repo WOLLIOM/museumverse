@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>MuseumVerse — Step Inside History</title>
+    <meta name="description" content="Walk through museums, galleries, and historic buildings in a fully interactive 3D tour before you ever visit." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+  <script type="module" crossorigin src="/assets/index-C6DMpKnq.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BhckTenv.css">
+</head>
+<body>
+
+    <!-- Museum-spotlight cursor: brass ring lens + engraved dot + soft light falloff -->
+    <div id="custom-cursor" aria-hidden="true">
+        <div id="cc-glow"></div>
+        <div id="cc-ring">
+            <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/><circle cx="30" cy="30" r="20" class="cc-inner"/><line x1="30" y1="2" x2="30" y2="10"/><line x1="30" y1="50" x2="30" y2="58"/><line x1="2" y1="30" x2="10" y2="30"/><line x1="50" y1="30" x2="58" y2="30"/></svg>
+        </div>
+        <div id="cc-dot"></div>
+        <div id="cc-label">Examine</div>
+    </div>
+
+    <!-- Floating exhibit fragments that drift near the cursor -->
+    <div id="cursor-artifacts" aria-hidden="true"></div>
+
+    <canvas id="atmosphere" aria-hidden="true"></canvas>
+    <div id="light-rays" aria-hidden="true"></div>
+    <div id="grain-overlay" aria-hidden="true"></div>
+
+    <!-- ══════════════════ MARKETING SITE ══════════════════ -->
+    <div id="site">
+
+        <nav id="site-nav">
+            <span class="brand">MUSEUM<em>VERSE</em></span>
+            <div id="nav-links">
+                <a href="#why" data-hover>Why Us</a>
+                <a href="#experience-preview" data-hover>Experience</a>
+                <a href="#museums" data-hover>Museums</a>
+                <a href="#pricing" data-hover>Pricing</a>
+                <a href="#contact" data-hover>Contact</a>
+            </div>
+            <button class="btn btn-ghost btn-small" id="nav-cta" data-hover data-artifact="compass" type="button">Explore Museum</button>
+        </nav>
+
+        <!-- ── HERO ── -->
+        <section id="hero">
+            <div class="hero-veil"></div>
+            <div class="hero-rays" aria-hidden="true"></div>
+            <div id="hero-content">
+                <p class="eyebrow reveal-up">MUSEUMVERSE</p>
+                <h1 class="reveal-up"><span class="mask"><span>Step inside</span></span><br><span class="mask"><span><em>history.</em></span></span></h1>
+                <p id="hero-sub" class="reveal-up">Experience museums, galleries, and historic buildings before you ever visit them — through immersive, fully walkable 3D environments, right in your browser.</p>
+                <div id="hero-actions" class="reveal-up">
+                    <button class="btn btn-gold" id="hero-enter" data-hover data-artifact="urn" type="button">Explore Museum</button>
+                    <button class="btn btn-outline" id="hero-secondary" data-hover data-artifact="scroll" type="button">For Museums</button>
+                </div>
+                <p id="hero-hint" class="reveal-up">Desktop: click inside then use WASD + mouse. Mobile: joystick + drag to look.</p>
+            </div>
+            <div id="scroll-cue"><span></span>Scroll</div>
+        </section>
+
+        <!-- ── WHY MUSEUMVERSE ── -->
+        <section id="why" class="section">
+            <p class="section-eyebrow reveal">The Business</p>
+            <h2 class="section-title reveal carve-text">A digital wing<br>for every museum.</h2>
+            <p class="section-lede reveal">We scan a museum's entire building in high-fidelity 3D. Visitors then walk through it online — long before, or long after, they ever set foot inside.</p>
+
+            <div class="card-grid reveal-stagger">
+                <div class="glass-card">
+                    <span class="card-index">01</span>
+                    <h3>Walk the galleries</h3>
+                    <p>Full first-person movement through real, scanned architecture — no clicking through static photo spheres.</p>
+                </div>
+                <div class="glass-card">
+                    <span class="card-index">02</span>
+                    <h3>Explore every artifact</h3>
+                    <p>Approach a piece and an elegant panel unfolds beside it — period, origin, material, history, and interesting facts.</p>
+                </div>
+                <div class="glass-card">
+                    <span class="card-index">03</span>
+                    <h3>Plan before you arrive</h3>
+                    <p>Preview the route, check opening hours, and buy tickets — all from inside the world itself.</p>
+                </div>
+                <div class="glass-card">
+                    <span class="card-index">04</span>
+                    <h3>Reach visitors anywhere</h3>
+                    <p>A museum's collection becomes accessible to anyone, anywhere — a new channel for tourism and education alike.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── INTERACTIVE 3D EXPERIENCE ── -->
+        <section id="experience-preview" class="section section-dark">
+            <div class="split">
+                <div class="split-text">
+                    <p class="section-eyebrow reveal">Interactive 3D Experience</p>
+                    <h2 class="section-title reveal carve-text">The museum,<br>rebuilt in glass.</h2>
+                    <p class="section-lede reveal">Every important object is clickable. A soft glow rises around the artifact, a spotlight fades in, and a floating panel unfolds beside it — attached to the object itself, like a holographic display rather than a browser popup.</p>
+                    <ul class="feature-list reveal-stagger">
+                        <li><span class="dot"></span>Spatial glass panels anchored to each artifact</li>
+                        <li><span class="dot"></span>Cinematic spotlight + camera ease on selection</li>
+                        <li><span class="dot"></span>Floating minimal labels that fade as you approach</li>
+                        <li><span class="dot"></span>Smooth WASD + mouse-look, joystick on mobile</li>
+                    </ul>
+                    <button class="btn btn-gold reveal" id="preview-enter" data-hover data-artifact="frame" type="button">Step Inside →</button>
+                </div>
+                <div class="split-visual reveal">
+                    <div class="mock-panel">
+                        <p class="mock-tag">Egyptian Antiquities</p>
+                        <h4>Painted Sarcophagus<br>of a Royal Scribe</h4>
+                        <div class="mock-meta">
+                            <span><em>Period</em>New Kingdom, c. 1300 BCE</span>
+                            <span><em>Origin</em>Thebes, Egypt</span>
+                        </div>
+                        <p class="mock-desc">This ceremonial coffin belonged to a high-ranking court scribe, painted with symbols meant to guide him safely through the afterlife.</p>
+                        <div class="mock-actions">
+                            <span>Explore Details</span><span>Audio Guide</span>
+                        </div>
+                    </div>
+                    <div class="mock-glow"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── FEATURED MUSEUMS ── -->
+        <section id="museums" class="section">
+            <p class="section-eyebrow reveal">Featured Spaces</p>
+            <h2 class="section-title reveal carve-text">Every kind of collection,<br>one experience.</h2>
+            <div class="museum-grid reveal-stagger">
+                <article class="museum-card museum-card-lg" data-hover data-artifact="bust">
+                    <div class="museum-media grand-gallery"></div>
+                    <div class="museum-info"><h3>The Grand Gallery</h3><p>Antiquities · Sculpture · Fine Art</p></div>
+                </article>
+                <article class="museum-card" data-hover data-artifact="fossil">
+                    <div class="museum-media natural-history"></div>
+                    <div class="museum-info"><h3>Hall of Natural History</h3><p>Fossils · Minerals · Meteorites</p></div>
+                </article>
+                <article class="museum-card" data-hover data-artifact="shield">
+                    <div class="museum-media arms-armor"></div>
+                    <div class="museum-info"><h3>Arms & Armor Wing</h3><p>Medieval · Edo Period · Bronze Age</p></div>
+                </article>
+                <article class="museum-card" data-hover data-artifact="blueprint">
+                    <div class="museum-media modern-tech"></div>
+                    <div class="museum-info"><h3>Modern Technology</h3><p>Space Race · Industrial Age</p></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ── BENEFITS ── -->
+        <section id="benefits" class="section section-dark">
+            <p class="section-eyebrow reveal">Benefits</p>
+            <h2 class="section-title reveal carve-text">Built for everyone<br>who walks through.</h2>
+            <div class="benefit-grid reveal-stagger">
+                <div class="benefit-item"><h4>For Visitors</h4><p>Explore a collection at your own pace, from anywhere, before deciding what to see in person.</p></div>
+                <div class="benefit-item"><h4>For Museums</h4><p>A new revenue channel and a living digital archive of the collection — always open, never crowded.</p></div>
+                <div class="benefit-item"><h4>For Tourism</h4><p>Let travelers preview a destination's cultural sites while planning a trip, months in advance.</p></div>
+                <div class="benefit-item"><h4>For Education</h4><p>Bring an entire classroom inside a museum they may never otherwise be able to visit.</p></div>
+            </div>
+        </section>
+
+        <!-- ── TESTIMONIALS ── -->
+        <section id="testimonials" class="section">
+            <p class="section-eyebrow reveal">What People Say</p>
+            <h2 class="section-title reveal carve-text">Trusted by teams<br>who care about detail.</h2>
+            <div class="testimonial-grid reveal-stagger">
+                <blockquote class="glass-card testimonial">
+                    <p>"Our visitors now spend twice as long engaging with the collection online as they used to on our old photo tour."</p>
+                    <cite>— Director of Digital Engagement, regional history museum</cite>
+                </blockquote>
+                <blockquote class="glass-card testimonial">
+                    <p>"It doesn't feel like a website with a 3D viewer bolted on. It feels like walking into the building."</p>
+                    <cite>— Curator, contemporary art gallery</cite>
+                </blockquote>
+                <blockquote class="glass-card testimonial">
+                    <p>"Ticket conversions from the virtual tour outperformed every other channel we tested."</p>
+                    <cite>— Marketing Lead, science center</cite>
+                </blockquote>
+            </div>
+        </section>
+
+        <!-- ── PRICING ── -->
+        <section id="pricing" class="section section-dark">
+            <p class="section-eyebrow reveal">Pricing</p>
+            <h2 class="section-title reveal carve-text">Bring your museum online.</h2>
+            <div class="pricing-grid reveal-stagger">
+                <div class="price-card">
+                    <h3>Essentials</h3>
+                    <p class="price">$1,200<span>/mo</span></p>
+                    <ul><li>Single-building 3D scan</li><li>Up to 30 interactive exhibits</li><li>Standard analytics</li></ul>
+                    <button class="btn btn-outline" data-hover type="button">Get Started</button>
+                </div>
+                <div class="price-card price-card-featured">
+                    <span class="price-badge">Most Popular</span>
+                    <h3>Signature</h3>
+                    <p class="price">$3,400<span>/mo</span></p>
+                    <ul><li>Everything in Essentials</li><li>Audio guides & smart assistant</li><li>Ticketing integration</li><li>Priority support</li></ul>
+                    <button class="btn btn-gold" data-hover type="button">Get Started</button>
+                </div>
+                <div class="price-card">
+                    <h3>Institution</h3>
+                    <p class="price">Custom</p>
+                    <ul><li>Multi-building campuses</li><li>Dedicated scanning team</li><li>White-label experience</li></ul>
+                    <button class="btn btn-outline" data-hover type="button">Talk to Us</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── CONTACT ── -->
+        <section id="contact" class="section">
+            <div class="contact-wrap">
+                <div class="reveal">
+                    <p class="section-eyebrow">Contact</p>
+                    <h2 class="section-title carve-text">Let's bring your<br>collection to life.</h2>
+                    <p class="section-lede">Tell us about your space. We'll be in touch to plan a scan.</p>
+                </div>
+                <form class="contact-form glass-card reveal" id="contact-form">
+                    <div class="form-row"><label>Name</label><input type="text" required placeholder="Your name" /></div>
+                    <div class="form-row"><label>Email</label><input type="email" required placeholder="you@museum.org" /></div>
+                    <div class="form-row"><label>Museum / Institution</label><input type="text" placeholder="Name of your space" /></div>
+                    <div class="form-row"><label>Message</label><textarea rows="4" placeholder="Tell us about your building…"></textarea></div>
+                    <button class="btn btn-gold" data-hover type="submit">Send Message</button>
+                    <p class="form-status" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
+
+        <footer id="site-footer">
+            <span class="brand">MUSEUM<em>VERSE</em></span>
+            <p>© 2026 MuseumVerse Studio. Step inside history.</p>
+        </footer>
+    </div>
+
+    <!-- ══════════════════ 3D EXPERIENCE ══════════════════ -->
+    <div id="experience-root">
+        <!-- ── Cinematic loading screen ── -->
+        <div id="loading-screen" role="status" aria-live="polite">
+            <div id="loader-door-left" class="loader-door"></div>
+            <div id="loader-door-right" class="loader-door"></div>
+            <div id="loader-content">
+                <p id="loader-wordmark">MUSEUM<em>VERSE</em></p>
+                <p id="loader-message">Preparing exhibits…</p>
+                <div id="loader-bar"><div id="loader-bar-fill"></div></div>
+                <p id="loader-percent-wrap"><span id="loader-percent">0</span>%</p>
+            </div>
+        </div>
+
+        <header id="experience-header">
+            <span id="brand">MUSEUM<em>VERSE</em></span>
+            <p id="hud">Loading…</p>
+            <button id="experience-exit" type="button" aria-label="Exit tour">Exit Tour</button>
+        </header>
+
+        <main id="app" role="application" aria-label="Interactive 3D museum tour"></main>
+
+        <!-- ── Exhibit info panel ── -->
+        <div id="exhibit-panel" aria-live="polite"></div>
+
+        <!-- ── Mobile joystick ── -->
+        <div id="mobile-controls" hidden>
+            <div id="joystick-base"><div id="joystick-knob"></div></div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+
+    <script>
+        // The heavy three.js bundle only loads once the visitor actually
+        // asks to enter — the marketing site itself stays fast and light.
+        let experienceLoaded = false;
+        function enterExperience() {
+            document.getElementById('site').classList.add('site-hidden');
+            const root = document.getElementById('experience-root');
+            root.classList.add('experience-active');
+            document.body.classList.add('in-experience');
+            if (!experienceLoaded) { experienceLoaded = true; import('data:text/javascript;base64,aW1wb3J0ICogYXMgVEhSRUUgZnJvbSAndGhyZWUnOwppbXBvcnQgeyBFbmdpbmUgfSBmcm9tICcuL2NvcmUvRW5naW5lLmpzJzsKaW1wb3J0IHsgc2V0dXBMaWdodGluZyB9IGZyb20gJy4vY29yZS9MaWdodGluZy5qcyc7CmltcG9ydCB7IE11c2V1bSB9IGZyb20gJy4vd29ybGQvTXVzZXVtLmpzJzsKaW1wb3J0IHsgUGxheWVyQ29udHJvbGxlciB9IGZyb20gJy4vcGxheWVyL1BsYXllckNvbnRyb2xsZXIuanMnOwppbXBvcnQgeyBMb2FkaW5nU2NyZWVuIH0gZnJvbSAnLi91aS9Mb2FkaW5nU2NyZWVuLmpzJzsKaW1wb3J0IHsgRXhoaWJpdFBhbmVsIH0gZnJvbSAnLi91aS9FeGhpYml0UGFuZWwuanMnOwppbXBvcnQgeyBKb3lzdGljayB9IGZyb20gJy4vdWkvSm95c3RpY2suanMnOwoKY29uc3QgaXNNb2JpbGUgPSAvQW5kcm9pZHxpUGhvbmV8aVBhZHxpUG9kL2kudGVzdChuYXZpZ2F0b3IudXNlckFnZW50KTsKCmNvbnN0IGFwcEVsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2FwcCcpOwpjb25zdCBsb2FkaW5nU2NyZWVuRWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9hZGluZy1zY3JlZW4nKTsKY29uc3QgZXhoaWJpdFBhbmVsRWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZXhoaWJpdC1wYW5lbCcpOwpjb25zdCBodWRFbCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdodWQnKTsKY29uc3QgbW9iaWxlQ29udHJvbHNFbCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdtb2JpbGUtY29udHJvbHMnKTsKCmNvbnN0IGVuZ2luZSA9IG5ldyBFbmdpbmUoYXBwRWwsIGlzTW9iaWxlKTsKY29uc3QgbXVzZXVtID0gbmV3IE11c2V1bShlbmdpbmUuc2NlbmUsIGVuZ2luZS5yZW5kZXJlciwgaXNNb2JpbGUpOwpjb25zdCBsb2FkaW5nU2NyZWVuID0gbmV3IExvYWRpbmdTY3JlZW4obG9hZGluZ1NjcmVlbkVsKTsKY29uc3QgZXhoaWJpdFBhbmVsID0gbmV3IEV4aGliaXRQYW5lbChleGhpYml0UGFuZWxFbCk7CgpsZXQgcGxheWVyOwpsZXQgam95c3RpY2s7Cgphc3luYyBmdW5jdGlvbiBpbml0KCkgewogICAgY29uc3QgeyBlbnZUZXh0dXJlIH0gPSBhd2FpdCBtdXNldW0ubG9hZCgoZnJhY3Rpb24pID0+IGxvYWRpbmdTY3JlZW4uc2V0UHJvZ3Jlc3MoZnJhY3Rpb24pKTsKCiAgICBlbmdpbmUuc2V0RW52aXJvbm1lbnQoZW52VGV4dHVyZSk7CiAgICBzZXR1cExpZ2h0aW5nKGVuZ2luZS5zY2VuZSwgbXVzZXVtLmJvdW5kcywgaXNNb2JpbGUpOwogICAgZW5naW5lLmVuYWJsZUZydXN0dW1DdWxsaW5nKG11c2V1bS5tb2RlbCk7CgogICAgcGxheWVyID0gbmV3IFBsYXllckNvbnRyb2xsZXIoZW5naW5lLmNhbWVyYSwgZW5naW5lLnJlbmRlcmVyLmRvbUVsZW1lbnQsIG11c2V1bS5ncm91bmRZLCBpc01vYmlsZSk7CiAgICBwbGF5ZXIuc2V0Q29sbGlzaW9uTWVzaGVzKG11c2V1bS5jb2xsaXNpb25NZXNoZXMpOwogICAgcGxheWVyLmVuYWJsZSgpOwoKICAgIC8vIFJlYXNvbmFibGUgc3Bhd246IGp1c3QgaW5zaWRlIHRoZSBidWlsZGluZywgYWxvbmcgaXRzIGZvb3RwcmludAogICAgLy8gY2VudGVyIOKAlCBnb29kIGVub3VnaCBmb3IgdGhlIGNodXJjaCBkZW1vLiBPbmNlIHJlYWwgZXhoaWJpdCBkYXRhCiAgICAvLyBleGlzdHMsIHNwYXduIG5lYXIgdGhlIGVudHJhbmNlIGV4aGliaXQgaW5zdGVhZC4KICAgIGVuZ2luZS5jYW1lcmEucG9zaXRpb24uc2V0KG11c2V1bS5ib3VuZHMuY2VudGVyLngsIHBsYXllci5wbGF5ZXJIZWlnaHQgKyBtdXNldW0uZ3JvdW5kWSwgbXVzZXVtLmJvdW5kcy5jZW50ZXIueiArIDQpOwoKICAgIG11c2V1bS5vbkV4aGliaXRDaGFuZ2UgPSAoZXhoaWJpdCkgPT4gZXhoaWJpdFBhbmVsLnNob3coZXhoaWJpdCk7CgogICAgaWYgKGlzTW9iaWxlICYmIG1vYmlsZUNvbnRyb2xzRWwpIHsKICAgICAgICBtb2JpbGVDb250cm9sc0VsLmhpZGRlbiA9IGZhbHNlOwogICAgICAgIGNvbnN0IGJhc2UgPSBtb2JpbGVDb250cm9sc0VsLnF1ZXJ5U2VsZWN0b3IoJyNqb3lzdGljay1iYXNlJyk7CiAgICAgICAgY29uc3Qga25vYiA9IG1vYmlsZUNvbnRyb2xzRWwucXVlcnlTZWxlY3RvcignI2pveXN0aWNrLWtub2InKTsKICAgICAgICBqb3lzdGljayA9IG5ldyBKb3lzdGljayhiYXNlLCBrbm9iLCAoeCwgeSkgPT4gcGxheWVyLnNldEpveXN0aWNrKHgsIHkpKTsKICAgIH0KCiAgICBhd2FpdCBlbmdpbmUucHJlY29tcGlsZSgpOwogICAgYXdhaXQgbG9hZGluZ1NjcmVlbi5maW5pc2goKTsKCiAgICBodWRFbC50ZXh0Q29udGVudCA9IGlzTW9iaWxlCiAgICAgICAgPyAnSm95c3RpY2sgdG8gbW92ZSDCtyBkcmFnIHRvIGxvb2sgwrcgd2FsayBuZWFyIG1hcmtlcnMnCiAgICAgICAgOiAnQ2xpY2sgdG8gbG9vayBhcm91bmQgwrcgV0FTRCB0byBtb3ZlIMK3IHdhbGsgbmVhciBtYXJrZXJzJzsKCiAgICBhbmltYXRlKCk7Cn0KCmNvbnN0IGNsb2NrID0gbmV3IFRIUkVFLkNsb2NrKCk7CmZ1bmN0aW9uIGFuaW1hdGUoKSB7CiAgICByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoYW5pbWF0ZSk7CiAgICBjb25zdCBkZWx0YSA9IE1hdGgubWluKGNsb2NrLmdldERlbHRhKCksIDAuMSk7CiAgICBwbGF5ZXIudXBkYXRlKGRlbHRhKTsKICAgIG11c2V1bS5jaGVja1Byb3hpbWl0eShlbmdpbmUuY2FtZXJhLnBvc2l0aW9uKTsKICAgIGVuZ2luZS5yZW5kZXIoKTsKfQoKd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ3Jlc2l6ZScsICgpID0+IGVuZ2luZS5yZXNpemUoKSk7CgovLyBDdXN0b20gY3Vyc29yIGlzIGhhbmRsZWQgZ2xvYmFsbHkgYnkgbGFuZGluZy5qcyAod29ya3MgYWNyb3NzIGJvdGgKLy8gdGhlIG1hcmtldGluZyBzaXRlIGFuZCB0aGlzIDNEIGV4cGVyaWVuY2UpIOKAlCBub3RoaW5nIHRvIGRvIGhlcmUuCgppbml0KCkuY2F0Y2goKGVycikgPT4gewogICAgY29uc29sZS5lcnJvcignTXVzZXVtVmVyc2UgZmFpbGVkIHRvIGxvYWQ6JywgZXJyKTsKICAgIGlmIChsb2FkaW5nU2NyZWVuRWwpIHsKICAgICAgICBjb25zdCBtc2cgPSBsb2FkaW5nU2NyZWVuRWwucXVlcnlTZWxlY3RvcignI2xvYWRlci1tZXNzYWdlJyk7CiAgICAgICAgaWYgKG1zZykgbXNnLnRleHRDb250ZW50ID0gJ1NvbWV0aGluZyB3ZW50IHdyb25nIGxvYWRpbmcgdGhlIG11c2V1bS4nOwogICAgfQp9KTsK'); }
+        }
+        function exitExperience() {
+            document.getElementById('experience-root').classList.remove('experience-active');
+            document.getElementById('site').classList.remove('site-hidden');
+            document.body.classList.remove('in-experience');
+        }
+        ['hero-enter', 'nav-cta', 'preview-enter'].forEach((id) => {
+            document.getElementById(id)?.addEventListener('click', enterExperience);
+        });
+        document.getElementById('experience-exit')?.addEventListener('click', exitExperience);
+        document.getElementById('hero-secondary')?.addEventListener('click', () => {
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+        });
+        document.getElementById('contact-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            e.target.querySelector('.form-status').textContent = "Thank you — we'll be in touch shortly.";
+        });
+    </script>
+</body>
+</html>
